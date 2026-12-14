@@ -12,7 +12,7 @@
   "price": "$29.99",
   "downloadBase": "https://downloads.myelincontext.com/",
   "storeUrl": "https://buy.stripe.com/28EeVfc1Q5LHdok8drefC04",
-  "github": "",
+  "github": "https://github.com/HalfToned/myelin",
   "releaseNotes": "Connecting Claude Desktop now connects Claude Code too (the Code tab and the claude command). The update button no longer shows when there's nothing to update.",
   "bucket": "myelin-downloads",
   "stripeProducts": [
