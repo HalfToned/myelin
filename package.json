@@ -1,7 +1,7 @@
 {
   "name": "myelin",
   "productName": "Myelin",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Cuts the tokens Claude and Codex spend on your notes, and shows your notes as a living brain.",
   "main": "main.js",
   "private": true,

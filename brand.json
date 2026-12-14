@@ -13,7 +13,7 @@
   "downloadBase": "https://downloads.myelincontext.com/",
   "storeUrl": "https://buy.stripe.com/aFa7sN9TIb614RO79nefC05",
   "github": "https://github.com/HalfToned/myelin",
-  "releaseNotes": "Your notes as charts: press 4, 5 or 6 for a timeline, bars or a wheel. Impulses Claude sends are now orange, so you can see what it reads.",
+  "releaseNotes": "Points stay sharp when you zoom in, instead of turning into soft blurs. Also new in 1.4: your notes as charts (keys 4, 5, 6), and Claude's impulses in orange.",
   "bucket": "myelin-downloads",
   "stripeProducts": [
     "prod_Vo42GBwm1vbeWK"

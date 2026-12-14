@@ -15,6 +15,7 @@ uniform float uPx;
 uniform float uBright; // overall brightness, 1 = as designed
 uniform float uOrbK;   // impulses and lit notes
 uniform float uNoteK;  // the notes' own points
+uniform float uCap;    // the size, in pixels, past which a point grows only slowly as you come close
 float depthFade(float w) { return clamp((w - (uDist - 1.15)) / 2.3, 0.0, 1.0); }
 // How grown a note is, 0..1: one texel per note, see Renderer.setGrowth.
 uniform highp sampler2D uGrow;
@@ -46,7 +47,7 @@ uniform float uTime;
 uniform float uGlow;
 uniform vec3 uColors[${MAX_GROUPS}];
 uniform float uGA[${MAX_GROUPS}];
-out vec3 vC; out float vA; out float vS;
+out vec3 vC; out float vA; out float vS; out float vHaze; out float vNear;
 void main() {
   vec4 c = place(aA * uW.x + aB * uW.y + aC * uW.z + aD * uW2.x + aE * uW2.y + aF * uW2.z);
   gl_Position = c;
@@ -59,20 +60,34 @@ void main() {
   vec3 gc = uColors[g];
   gc = max(vec3(0.0), mix(vec3(dot(gc, vec3(0.3, 0.59, 0.11))), gc, 1.7)); // points are tiny: lift saturation so colour reads
   vC = mix(vec3(0.78, 0.79, 0.82), gc, uTint);
-  vS = max(1.0, aM.x * uPx * uDist / c.w);
+  // Up close, points stop swelling: past uCap they grow slowly, so zooming in shows more
+  // sharp points instead of bigger blurs. The large soft glows that give the form its body
+  // (the form's own points, drawn big and faint) fade out instead, before they turn into blobs.
+  float s0 = aM.x * uPx * uDist / c.w;
+  float haze = aN < 0.0 && aM.x > 5.0 ? 1.0 : 0.0;
+  vHaze = haze;
+  vA *= mix(1.0, 1.0 - smoothstep(uCap * 1.2, uCap * 3.0, s0), haze);
+  vS = max(1.0, haze > 0.5 ? s0 : (s0 > uCap ? uCap + (s0 - uCap) * 0.18 : s0));
+  vNear = smoothstep(uCap * 0.45, uCap * 0.85, vS); // 0 at the sizes the brain is designed at, 1 once a point is big on screen
   gl_PointSize = vS;
 }`;
   const FS_CLOUD = `#version 300 es
 precision highp float;
-in vec3 vC; in float vA; in float vS;
+in vec3 vC; in float vA; in float vS; in float vHaze; in float vNear;
 out vec4 o;
 void main() {
   vec2 q = gl_PointCoord * 2.0 - 1.0;
   float d = dot(q, q);
   if (d > 1.0) discard;
-  // Small points are crisp dots; only big ones (hubs, close up) get a soft edge.
+  float r = sqrt(d), px = vS * 0.5; // distance from the centre, 0..1, and the radius in pixels
+  // As designed: small points are crisp dots; bigger ones (hubs) get a soft edge.
   float edge = 1.0 - smoothstep(0.6, 1.0, d);
   float a = mix(edge, exp(-d * 2.6), clamp((vS - 4.0) / 5.0, 0.0, 1.0));
+  // Close up, a soft edge becomes a blur, so a big point is drawn like a star instead: a
+  // core brightest in the middle with an edge one pixel wide at any size, and a faint glow.
+  float core = clamp((0.5 - r) * px + 0.5, 0.0, 1.0) * (1.0 - 0.45 * smoothstep(0.0, 0.5, r));
+  float glow = exp(-d * 7.0) * 0.3 + exp(-d * 2.5) * 0.08;
+  a = mix(a, core + glow * (1.0 - core), vNear * (1.0 - vHaze));
   o = vec4(vC * vA * a, 1.0);
 }`;
 
@@ -475,6 +490,7 @@ void main() {
       if (u.uBright) gl.uniform1f(u.uBright, f.bright == null ? 1 : f.bright);
       if (u.uOrbK) gl.uniform1f(u.uOrbK, f.orbK == null ? 1 : f.orbK);
       if (u.uNoteK) gl.uniform1f(u.uNoteK, f.noteK == null ? 1 : f.noteK);
+      if (u.uCap) gl.uniform1f(u.uCap, f.cap || 1e4);
       if (u.uW) gl.uniform3f(u.uW, f.w[0], f.w[1], f.w[2]);
       if (u.uW2) gl.uniform3f(u.uW2, f.w[3] || 0, f.w[4] || 0, f.w[5] || 0);
       if (u.uFormA) gl.uniform3f(u.uFormA, 1.7, 1.0, 0.82);

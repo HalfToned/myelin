@@ -4,7 +4,7 @@
 
 <!-- download:start -->
 <p align="center">
-<a href="https://downloads.myelincontext.com/Myelin-1.4.0.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Download_v1.4.0_for_Mac-ffffff?style=for-the-badge&logo=apple&logoColor=000000"><img alt="Download v1.4.0 for Mac" src="https://img.shields.io/badge/Download_v1.4.0_for_Mac-000000?style=for-the-badge&logo=apple&logoColor=ffffff"></picture></a>
+<a href="https://downloads.myelincontext.com/Myelin-1.4.1.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Download_v1.4.1_for_Mac-ffffff?style=for-the-badge&logo=apple&logoColor=000000"><img alt="Download v1.4.1 for Mac" src="https://img.shields.io/badge/Download_v1.4.1_for_Mac-000000?style=for-the-badge&logo=apple&logoColor=ffffff"></picture></a>
 </p>
 <p align="center"><sub>Free for 7 days · <a href="https://myelincontext.com/#download">Windows and Linux</a></sub></p>
 <!-- download:end -->
@@ -72,13 +72,13 @@ The only thing it sends is a daily check for updates.
 <!-- platforms:start -->
 <table align="center">
 <tr>
-<td width="33%" valign="top"><b>Mac</b> <sub>Recommended</sub><br><sub>macOS 12 or later. One download for Apple silicon and Intel.<br>First time you open it: <b>System Settings → Privacy &amp; Security → Open Anyway</b>.</sub><br><br><a href="https://downloads.myelincontext.com/Myelin-1.4.0.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Download_v1.4.0_for_Mac-ffffff?style=for-the-badge&logo=apple&logoColor=000000"><img alt="Download v1.4.0 for Mac" src="https://img.shields.io/badge/Download_v1.4.0_for_Mac-000000?style=for-the-badge&logo=apple&logoColor=ffffff"></picture></a></td>
-<td width="33%" valign="top"><b>Windows</b><br><sub>Windows 10 and 11, 64-bit. Less tested than the Mac version.<br>If Windows says it protected your PC: <b>More info → Run anyway</b>.</sub><br><br><a href="https://downloads.myelincontext.com/Myelin-1.4.0-Setup.exe">Download .exe</a></td>
-<td width="33%" valign="top"><b>Linux</b><br><sub>AppImage, no install. Less tested than the Mac version.</sub><br><br><a href="https://downloads.myelincontext.com/Myelin-1.4.0-x86_64.AppImage">x86-64</a> · <a href="https://downloads.myelincontext.com/Myelin-1.4.0-arm64.AppImage">ARM64</a></td>
+<td width="33%" valign="top"><b>Mac</b> <sub>Recommended</sub><br><sub>macOS 12 or later. One download for Apple silicon and Intel.<br>First time you open it: <b>System Settings → Privacy &amp; Security → Open Anyway</b>.</sub><br><br><a href="https://downloads.myelincontext.com/Myelin-1.4.1.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="https://img.shields.io/badge/Download_v1.4.1_for_Mac-ffffff?style=for-the-badge&logo=apple&logoColor=000000"><img alt="Download v1.4.1 for Mac" src="https://img.shields.io/badge/Download_v1.4.1_for_Mac-000000?style=for-the-badge&logo=apple&logoColor=ffffff"></picture></a></td>
+<td width="33%" valign="top"><b>Windows</b><br><sub>Windows 10 and 11, 64-bit. Less tested than the Mac version.<br>If Windows says it protected your PC: <b>More info → Run anyway</b>.</sub><br><br><a href="https://downloads.myelincontext.com/Myelin-1.4.1-Setup.exe">Download .exe</a></td>
+<td width="33%" valign="top"><b>Linux</b><br><sub>AppImage, no install. Less tested than the Mac version.</sub><br><br><a href="https://downloads.myelincontext.com/Myelin-1.4.1-x86_64.AppImage">x86-64</a> · <a href="https://downloads.myelincontext.com/Myelin-1.4.1-arm64.AppImage">ARM64</a></td>
 </tr>
 </table>
 
-<p align="center"><b>$9.99</b> once, for every 1.x version. Free for 7 days first. <a href="https://buy.stripe.com/aFa7sN9TIb614RO79nefC05">Buy a licence</a><br><sub>Version 1.4.0 · <a href="https://myelincontext.com/guide/">Getting started</a> · <a href="https://myelincontext.com/SHA256SUMS.txt">Checksums</a></sub></p>
+<p align="center"><b>$9.99</b> once, for every 1.x version. Free for 7 days first. <a href="https://buy.stripe.com/aFa7sN9TIb614RO79nefC05">Buy a licence</a><br><sub>Version 1.4.1 · <a href="https://myelincontext.com/guide/">Getting started</a> · <a href="https://myelincontext.com/SHA256SUMS.txt">Checksums</a></sub></p>
 <!-- platforms:end -->
 
 <br>

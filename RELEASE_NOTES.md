@@ -1,3 +1,9 @@
+# Myelin 1.4.1
+
+**Sharp up close.** Zoom in and the points stay crisp instead of turning into soft blurs: big ones are
+drawn like stars, they no longer swell as you come close, and the soft haze fades away so you see more
+of the points themselves. At normal size the brain looks just as before.
+
 # Myelin 1.4.0
 
 **Your notes as charts.** The same points that make the brain can now become three charts. Press **4**,

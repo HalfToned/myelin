@@ -633,6 +633,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     R.draw({ w: W3, time, tint: 0, reveal: 0, glow: 1.5, bloom: 0.5,
       px: dpr * S.pointSize * 1.35 * clamp(Math.pow(cam.zoom, 0.45), 0.7, 2.6) * clamp(R.H / 900, 0.75, 1.4),
+      cap: dpr * S.pointSize * 13,
       lineA: 0, colors: colorsF, groupA }, sprites, 0, dlines, 0);
   }
 
@@ -759,6 +760,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     R.draw({
       w: W3, time,
       px: dpr * S.pointSize * 1.35 * clamp(Math.pow(cam.zoom, 0.45), 0.7, 2.6) * clamp(R.H / 900, 0.75, 1.4),
+      cap: dpr * S.pointSize * 13,
       glow: S.glow * (1 + 1.0 * (1 - tint)), bloom: (0.5 + 0.5 * tint) * S.bloomK, tint, reveal,
       bright: S.bright, noteK: S.noteBright, orbK: S.orbBright, bg: bgF,
       lineA: S.links ? S.lineAlpha * 0.12 * clamp(Math.sqrt(2500 / Math.max(1, graph.edges.length)), 0.55, 2.4) : 0,
