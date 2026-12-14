@@ -78,9 +78,7 @@ The only thing it sends is a daily check for updates.
 </tr>
 </table>
 
-<p align="center"><b><!-- platforms:end -->9.99</b> once, for every 1.x version. Free for 7 days first. <a href="https://buy.stripe.com/28EeVfc1Q5LHdok8drefC04">Buy a licence</a><br><sub>Version 1.4.0 · <a href="https://myelincontext.com/guide/">Getting started</a> · <a href="https://myelincontext.com/SHA256SUMS.txt">Checksums</a></sub></p>
-<!-- platforms:end -->9.99</b> once, for every 1.x version. Free for 7 days first. <a href="https://buy.stripe.com/28EeVfc1Q5LHdok8drefC04">Buy a licence</a><br><sub>Version 1.3.0 · <a href="https://myelincontext.com/guide/">Getting started</a> · <a href="https://myelincontext.com/SHA256SUMS.txt">Checksums</a></sub></p>
-<!-- platforms:end -->9.99</b> once, for every 1.x version. Free for 7 days first. <a href="https://buy.stripe.com/28EeVfc1Q5LHdok8drefC04">Buy a licence</a><br><sub>Version 1.2.2 · <a href="https://myelincontext.com/guide/">Getting started</a> · <a href="https://myelincontext.com/SHA256SUMS.txt">Checksums</a></sub></p>
+<p align="center"><b>$9.99</b> once, for every 1.x version. Free for 7 days first. <a href="https://buy.stripe.com/aFa7sN9TIb614RO79nefC05">Buy a licence</a><br><sub>Version 1.4.0 · <a href="https://myelincontext.com/guide/">Getting started</a> · <a href="https://myelincontext.com/SHA256SUMS.txt">Checksums</a></sub></p>
 <!-- platforms:end -->
 
 <br>

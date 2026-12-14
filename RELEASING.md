@@ -30,7 +30,7 @@ against a pretend Stripe); Cloudflare publishing (`npm run deploy`, `npm run upl
 
 1. **Cloudflare**: put the domain on Cloudflare, log in the command line, make the downloads bucket,
    publish the site.
-2. **Stripe**: make the $29.99 product and Payment Link, then give the site its two secrets. Test it in
+2. **Stripe**: make the $9.99 product and Payment Link, then give the site its two secrets. Test it in
    test mode first.
 3. **Back up the signing key** `~/.myelin/license-signing-key.pem` (password manager). It's also going
    into Cloudflare as a secret, but keep your own copy.
@@ -83,7 +83,7 @@ against a pretend Stripe); Cloudflare publishing (`npm run deploy`, `npm run upl
 
 Do all of this in **test mode** first (the toggle at the top right), then repeat it in live mode.
 
-1. **Product:** Product catalog → Add product → name *Myelin*, one-off price **$29.99**. Put its id
+1. **Product:** Product catalog → Add product → name *Myelin*, one-off price **$9.99**. Put its id
    (`prod_…`) in `brand.json` under `stripeProducts`. The key page gives keys only for products listed
    there. `prod_Vo42GBwm1vbeWK` is already listed.
 2. **Payment Link:** Payment Links → New → choose Myelin. Under **After payment**, choose *Don't show

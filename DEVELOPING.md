@@ -158,6 +158,6 @@ need to do once, and for each release, is in [RELEASING.md](RELEASING.md).
 
 The code is here so you can read it and check what Myelin does with your notes. It is not open
 source: see [LICENSE](LICENSE). Using the app is covered by [EULA.md](EULA.md). Download it from
-[myelincontext.com](https://myelincontext.com); it's free for 7 days, then $29.99 once.
+[myelincontext.com](https://myelincontext.com); it's free for 7 days, then $9.99 once.
 
 Myelin is made by Halftone.

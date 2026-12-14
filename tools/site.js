@@ -247,7 +247,8 @@ if (fs.existsSync(README)) {
 </table>
 
 <p align="center"><b>${esc(brand.price || '')}</b> once, for every 1.x version. Free for ${brand.trialDays} days first. <a href="${BUY}">Buy a licence</a><br><sub>Version ${V} · <a href="${SITE}/guide/">Getting started</a> · <a href="${SITE}/SHA256SUMS.txt">Checksums</a></sub></p>`;
-  const fill = (s, name, body) => s.replace(new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(<!-- ${name}:end -->)`), `$1\n${body}\n$2`);
+  // A function, not a '$1…$2' string: a price like $29.99 would otherwise be read as '$2' + '9.99'.
+  const fill = (s, name, body) => s.replace(new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(<!-- ${name}:end -->)`), (m, a, b) => a + '\n' + body + '\n' + b);
   const before = fs.readFileSync(README, 'utf8');
   const after = fill(fill(before, 'download', dlBlock), 'platforms', platBlock);
   if (after !== before) fs.writeFileSync(README, after);

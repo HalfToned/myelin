@@ -63,7 +63,7 @@ Press **1**, **2** and **3** to switch between the brain, the spinal cord and cl
 ## 5. Your licence
 
 Myelin is free for 7 days. After that the brain keeps working, but Claude and Codex can't read notes
-through it until you enter a licence key. Buy one for $29.99. Your key appears on the page right after you pay: paste it into
+through it until you enter a licence key. Buy one for $9.99. Your key appears on the page right after you pay: paste it into
 **Your AI** → **Licence**. Checkout and your bank statement show **Finched**, the business that takes
 payments for Myelin.
 
