@@ -51,6 +51,8 @@ input { font: inherit; color: inherit; }
 }
 .lbl.is-main { color: var(--ink); font-size: 12px; font-weight: 500; }
 .lbl.is-claude { color: var(--claude); }
+.lbl.is-axis { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.lbl.is-tick { font-size: 10px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .lbl.is-group {
   font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
   color: var(--ink-2);
@@ -124,6 +126,7 @@ input { font: inherit; color: inherit; }
   position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
   display: flex; gap: 22px; z-index: 5;
 }
+.form-sep { width: 1px; height: 10px; align-self: center; background: var(--line-2); margin: 0 -6px; }
 .form-btn { color: var(--ink-3); font-size: 11.5px; padding: 4px 0; position: relative; transition: color 0.25s; }
 .form-btn:hover { color: var(--ink-2); }
 .form-btn.is-on { color: var(--ink); }

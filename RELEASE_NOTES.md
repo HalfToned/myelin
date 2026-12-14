@@ -1,3 +1,13 @@
+# Myelin 1.4.0
+
+**Your notes as charts.** The same points that make the brain can now become three charts. Press **4**,
+**5** or **6**, or pick them next to the shapes at the bottom: a **timeline** with one lane per folder and
+each note on the day you wrote it, **bars** with one bar per folder, and a **wheel** with your folders round
+the edge and their links drawn across the middle. The brain glides into each one and back.
+
+**See what Claude reads.** When Claude uses a note, the impulse that runs to it is now orange (blue for
+Codex), and the brain's own impulses are white, so you can tell them apart at a glance.
+
 # Myelin 1.3.0
 
 **Claude on the web and phone.** Your notes now work in claude.ai, the Claude phone app and Claude chats

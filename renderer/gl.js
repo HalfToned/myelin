@@ -31,11 +31,16 @@ layout(location=1) in vec3 aB;
 layout(location=2) in vec3 aC;
 layout(location=3) in vec4 aM;
 layout(location=4) in float aN; // the note this point belongs to, or -1 - (when it fills in) for the form's own points
+layout(location=5) in vec3 aD; // the charts: timeline, bars, wheel
+layout(location=6) in vec3 aE;
+layout(location=7) in vec3 aF;
 uniform float uFloor;     // brightness of a note nobody has used yet (1 = growth off)
 uniform float uFillFloor; // same for the form's own points
 uniform float uGM[${MAX_GROUPS}]; // how far each group has filled in, 0..1
 uniform vec3 uW;
+uniform vec3 uW2;
 uniform vec3 uFormA;
+uniform vec3 uFormA2;
 uniform float uTint;
 uniform float uTime;
 uniform float uGlow;
@@ -43,14 +48,14 @@ uniform vec3 uColors[${MAX_GROUPS}];
 uniform float uGA[${MAX_GROUPS}];
 out vec3 vC; out float vA; out float vS;
 void main() {
-  vec4 c = place(aA * uW.x + aB * uW.y + aC * uW.z);
+  vec4 c = place(aA * uW.x + aB * uW.y + aC * uW.z + aD * uW2.x + aE * uW2.y + aF * uW2.z);
   gl_Position = c;
   int g = int(aM.z + 0.5);
   float tw = 0.9 + 0.1 * sin(uTime * (0.4 + aM.w) + aM.w * 40.0);
   float lv;
   if (aN >= 0.0) lv = mix(uFloor, 1.0, grownAt(aN));
   else { float th = -1.0 - aN; lv = mix(uFillFloor, 1.0, smoothstep(th, th + 0.15, uGM[g] * 1.15)); }
-  vA = aM.y * uGA[g] * mix(1.0, 0.25, depthFade(c.w)) * tw * uGlow * dot(uW, uFormA) * lv * uBright * (aN >= 0.0 ? uNoteK : 1.0);
+  vA = aM.y * uGA[g] * mix(1.0, 0.25, depthFade(c.w)) * tw * uGlow * (dot(uW, uFormA) + dot(uW2, uFormA2)) * lv * uBright * (aN >= 0.0 ? uNoteK : 1.0);
   vec3 gc = uColors[g];
   gc = max(vec3(0.0), mix(vec3(dot(gc, vec3(0.3, 0.59, 0.11))), gc, 1.7)); // points are tiny: lift saturation so colour reads
   vC = mix(vec3(0.78, 0.79, 0.82), gc, uTint);
@@ -78,8 +83,11 @@ layout(location=0) in float aT;
 layout(location=1) in vec4 aE;
 uniform highp sampler2D uPos;
 uniform vec3 uW;
+uniform vec3 uW2;
 uniform vec3 uFormL;
+uniform vec3 uFormL2;
 uniform vec3 uBend;
+uniform vec3 uBend2;
 uniform vec3 uAxis;
 uniform float uLineA;
 uniform float uTint;
@@ -88,13 +96,12 @@ uniform float uLineFloor;
 uniform vec3 uColors[${MAX_GROUPS}];
 uniform float uGA[${MAX_GROUPS}];
 out vec3 vC;
+vec3 tx(int i, int w) { return texelFetch(uPos, ivec2(i % w, i / w), 0).xyz; }
 vec3 at(float fi) {
-  int i = int(fi + 0.5) * 3;
+  int i = int(fi + 0.5) * 6;
   int w = textureSize(uPos, 0).x;
-  vec3 a = texelFetch(uPos, ivec2(i % w, i / w), 0).xyz;
-  vec3 b = texelFetch(uPos, ivec2((i + 1) % w, (i + 1) / w), 0).xyz;
-  vec3 c = texelFetch(uPos, ivec2((i + 2) % w, (i + 2) / w), 0).xyz;
-  return a * uW.x + b * uW.y + c * uW.z;
+  return tx(i, w) * uW.x + tx(i + 1, w) * uW.y + tx(i + 2, w) * uW.z
+       + tx(i + 3, w) * uW2.x + tx(i + 4, w) * uW2.y + tx(i + 5, w) * uW2.z;
 }
 void main() {
   vec3 p0 = at(aE.x), p1 = at(aE.y);
@@ -102,14 +109,14 @@ void main() {
   vec3 core = vec3(0.0, 0.05, 0.0) * uW.x + vec3(uAxis.x, mid.y, uAxis.y) * uW.y;
   // In the spinal form only links below the brain bend in to the cord.
   vec3 bend = uBend * vec3(1.0, clamp((uAxis.z - mid.y) / 0.4, 0.0, 1.0), 1.0);
-  vec3 ctrl = mix(mid, core, dot(uW, bend) * min(1.0, length(p1 - p0) * 1.8));
+  vec3 ctrl = mix(mid, core, (dot(uW, bend) + dot(uW2, uBend2)) * min(1.0, length(p1 - p0) * 1.8));
   float grow = clamp((uReveal * 1.35 - aE.w) / 0.35, 0.0, 1.0);
   float t = min(aT, grow), s = 1.0 - t;
   vec4 c = place(s * s * p0 + 2.0 * s * t * ctrl + t * t * p1);
   gl_Position = c;
   int g = int(aE.z + 0.5);
   vec3 col = mix(vec3(0.7, 0.71, 0.75), mix(uColors[g], vec3(0.62, 0.65, 0.74), 0.45), uTint);
-  vC = col * uLineA * uGA[g] * mix(1.0, 0.22, depthFade(c.w)) * dot(uW, uFormL) * step(0.0001, grow)
+  vC = col * uLineA * uGA[g] * mix(1.0, 0.22, depthFade(c.w)) * (dot(uW, uFormL) + dot(uW2, uFormL2)) * step(0.0001, grow)
     * mix(uLineFloor, 1.0, min(grownAt(aE.x), grownAt(aE.y))) * uBright;
 }`;
   const FS_FLAT = `#version 300 es
@@ -351,10 +358,10 @@ void main() {
       return vao;
     }
 
-    staticVao(A, B, C, M, Nn) {
+    staticVao(A, B, C, M, Nn, D, E, F) {
       const gl = this.gl, vao = gl.createVertexArray();
       gl.bindVertexArray(vao);
-      [[A, 3], [B, 3], [C, 3], [M, 4], [Nn, 1]].forEach(([data, size], i) => {
+      [[A, 3], [B, 3], [C, 3], [M, 4], [Nn, 1], [D, 3], [E, 3], [F, 3]].forEach(([data, size], i) => {
         const b = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, b);
         gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
@@ -367,17 +374,18 @@ void main() {
 
     setCloud(cloud, edges, noteGroups) {
       const gl = this.gl;
-      this.cloudVao = this.staticVao(cloud.A.subarray(0, cloud.count * 3), cloud.B.subarray(0, cloud.count * 3), cloud.C.subarray(0, cloud.count * 3), cloud.M.subarray(0, cloud.count * 4), cloud.note.subarray(0, cloud.count));
+      this.cloudVao = this.staticVao(cloud.A.subarray(0, cloud.count * 3), cloud.B.subarray(0, cloud.count * 3), cloud.C.subarray(0, cloud.count * 3), cloud.M.subarray(0, cloud.count * 4), cloud.note.subarray(0, cloud.count),
+      cloud.D.subarray(0, cloud.count * 3), cloud.E.subarray(0, cloud.count * 3), cloud.F.subarray(0, cloud.count * 3));
       this.cloudCount = cloud.count;
       this.axis = cloud.spineAxis || [0, 0, 1];
-      // Note positions in a float texture (three texels per note, one per form),
+      // Note positions in a float texture (six texels per note, one per form),
       // so the link shader can find both ends of a link in any form.
-      const N = cloud.primary.length, TW = 4096, TH = Math.max(1, Math.ceil((N * 3) / TW));
+      const N = cloud.primary.length, TW = 4096, TH = Math.max(1, Math.ceil((N * 6) / TW));
       const tex = new Float32Array(TW * TH * 4);
       for (let i = 0; i < N; i++) {
         const p = cloud.primary[i];
-        [cloud.A, cloud.B, cloud.C].forEach((src, f) => {
-          const o = (i * 3 + f) * 4;
+        [cloud.A, cloud.B, cloud.C, cloud.D, cloud.E, cloud.F].forEach((src, f) => {
+          const o = (i * 6 + f) * 4;
           tex[o] = src[p * 3]; tex[o + 1] = src[p * 3 + 1]; tex[o + 2] = src[p * 3 + 2]; tex[o + 3] = 1;
         });
       }
@@ -468,9 +476,13 @@ void main() {
       if (u.uOrbK) gl.uniform1f(u.uOrbK, f.orbK == null ? 1 : f.orbK);
       if (u.uNoteK) gl.uniform1f(u.uNoteK, f.noteK == null ? 1 : f.noteK);
       if (u.uW) gl.uniform3f(u.uW, f.w[0], f.w[1], f.w[2]);
+      if (u.uW2) gl.uniform3f(u.uW2, f.w[3] || 0, f.w[4] || 0, f.w[5] || 0);
       if (u.uFormA) gl.uniform3f(u.uFormA, 1.7, 1.0, 0.82);
+      if (u.uFormA2) gl.uniform3f(u.uFormA2, 1.0, 0.95, 1.05);
       if (u.uFormL) gl.uniform3f(u.uFormL, 0.45, 0.05, 0.7);
+      if (u.uFormL2) gl.uniform3f(u.uFormL2, 0.06, 0, 0.6); // links: faint on the timeline, none on the bars, chords in the wheel
       if (u.uBend) gl.uniform3f(u.uBend, NM.BEND[0], NM.BEND[1], NM.BEND[2]);
+      if (u.uBend2) gl.uniform3f(u.uBend2, NM.BEND[3], NM.BEND[4], NM.BEND[5]);
       if (u.uAxis) gl.uniform3f(u.uAxis, this.axis[0], this.axis[1], this.axis[2]);
       if (u.uTint) gl.uniform1f(u.uTint, f.tint == null ? 1 : f.tint);
       if (u.uReveal) gl.uniform1f(u.uReveal, f.reveal == null ? 1 : f.reveal);
@@ -531,7 +543,7 @@ void main() {
   NM.Renderer = Renderer;
   NM.MAX_GROUPS = MAX_GROUPS;
   NM.CURVE_SEGS = 24;
-  NM.BEND = [0.4, 0.85, 0.22]; // how far links bow toward the body, per form
+  NM.BEND = [0.4, 0.85, 0.22, 0, 0, 0.92]; // how far links bow toward the body, per form (the wheel's cross its middle)
 
   // The same curve in JavaScript, for signals and highlighted links.
   // a and b are the two notes' positions in the current form.
@@ -540,7 +552,7 @@ void main() {
     const cx = axis[0] * w[1], cy = 0.05 * w[0] + my * w[1], cz = axis[1] * w[1];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
     const low = Math.min(1, Math.max(0, ((axis[2] == null ? 1 : axis[2]) - my) / 0.4));
-    const k = (NM.BEND[0] * w[0] + NM.BEND[1] * low * w[1] + NM.BEND[2] * w[2]) * Math.min(1, len * 1.8);
+    const k = (NM.BEND[0] * w[0] + NM.BEND[1] * low * w[1] + NM.BEND[2] * w[2] + NM.BEND[5] * (w[5] || 0)) * Math.min(1, len * 1.8);
     const qx = mx + (cx - mx) * k, qy = my + (cy - my) * k, qz = mz + (cz - mz) * k;
     const s = 1 - t;
     out[0] = s * s * a[0] + 2 * s * t * qx + t * t * b[0];

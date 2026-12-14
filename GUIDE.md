@@ -58,7 +58,7 @@ Open **Customize** (⌘, on Mac, Ctrl+, on Windows and Linux) to change the gree
 colours (including Silver & gold and Black & white, or your own colour for any folder), brightness,
 the brain's shape and motion. Every section has its own Reset, and double-clicking a slider puts it back.
 
-Press **1**, **2** and **3** to switch between the brain, the spinal cord and clusters.
+Press **1**, **2** and **3** to switch between the brain, the spinal cord and clusters. Press **4**, **5** and **6** to turn the same points into charts: a **timeline** (one lane per folder, each note on the day it was written), **bars** (one bar per folder, as tall as the folder is big) and a **wheel** (one arc per folder, with the links drawn across it).
 
 ## 5. Your licence
 

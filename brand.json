@@ -13,7 +13,7 @@
   "downloadBase": "https://downloads.myelincontext.com/",
   "storeUrl": "https://buy.stripe.com/28EeVfc1Q5LHdok8drefC04",
   "github": "https://github.com/HalfToned/myelin",
-  "releaseNotes": "Use your notes in claude.ai and the Claude phone app: turn on Claude on the web and phone in Your AI. The notes-as-memory prompt is clearer, and works there too.",
+  "releaseNotes": "Your notes as charts: press 4, 5 or 6 for a timeline, bars or a wheel. Impulses Claude sends are now orange, so you can see what it reads.",
   "bucket": "myelin-downloads",
   "stripeProducts": [
     "prod_Vo42GBwm1vbeWK"

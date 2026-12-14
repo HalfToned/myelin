@@ -40,7 +40,12 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     { id: 'brain', name: 'Brain' },
     { id: 'body', name: 'Spinal cord' },
     { id: 'clusters', name: 'Clusters' },
+    // Charts: the same points, laid out flat to answer a question.
+    { id: 'timeline', name: 'Timeline', chart: true },
+    { id: 'bars', name: 'Bars', chart: true },
+    { id: 'wheel', name: 'Wheel', chart: true },
   ];
+  const isChart = (id) => FORMS.some((f) => f.id === id && f.chart);
   const DEFAULT_VIEW = {
     theme: 'spectrum', colorBy: 'folder', viewV: 2, groupBy: 'even', order: 'newest', spread: 0.5, scaffold: 0.5, form: 'brain', formT: 0,
     turning: true, speed: 1, links: true, lineAlpha: 0.5, tokenPrice: 3, pointSize: 1, glow: 0.8, orbs: 1, labels: true,
@@ -64,6 +69,9 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
   const hex = (c) => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   const mute = (rgb, k) => { const l = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11; return rgb.map((v) => Math.round(v + (l - v) * k)); };
+  // The opposite of mute: further from grey, so a colour survives the bright core and the glow.
+  const vivid = (rgb, k = 1.25) => { const l = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11; return rgb.map((v) => Math.max(0, Math.min(255, Math.round(v + (v - l) * k)))); };
+  const AMBIENT_RGB = [238, 238, 242]; // the brain's own impulses are white; colour means an assistant used the note
   const hsl = (hdeg, sat, l) => {
     const f = (n) => { const k = (n + hdeg / 30) % 12, a = sat * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
     return [f(0), f(8), f(4)];
@@ -83,7 +91,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
   // The figure always sits at the centre of the open space. frameX nudges it right on the blank
   // start screen; panels (the sidebar, a drawer) move that centre, and the figure drifts after it.
   let frameX = 0;
-  const W3 = [1, 0, 0];
+  const W3 = [1, 0, 0, 0, 0, 0]; // how much of each form is showing: brain, cord, clusters, timeline, bars, wheel
   let orbs = [];
   const pulses = new Map();      // note -> { v, rgb }
   const claudeLit = new Map();   // note -> [seconds left, colour] while an assistant reads it
@@ -106,18 +114,19 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
   function set(key, value) {
     S[key] = value;
     if (key === 'form') S.formT = FORMS.findIndex((f) => f.id === value);
-    if (key === 'formT') { const f = FORMS[Math.round(value)].id; if (f !== S.form) { S.form = f; if (f === 'body') turnSide(); } }
+    if (key === 'formT') { const f = FORMS[Math.round(value)].id; if (f !== S.form) { S.form = f; if (f === 'body') turnSide(); else if (isChart(f)) turnFront(); } }
     saveView(); syncControls();
     if (key === 'theme' || key === 'folderColors') applyTheme();
     if (key === 'claudeColor' || key === 'codexColor' || key === 'bg') applyAccents();
     if (key === 'greet' || key === 'userName' || /^recap/.test(key)) renderGreeting(true);
     if (key === 'colorBy' || key === 'groupBy' || key === 'order') rebuild(true);
     if (key === 'spread' || key === 'scaffold' || key === 'marks' || key === 'split') rebuild(false);
-    if (key === 'form') { if (value === 'body') turnSide(); }
+    if (key === 'form') { if (value === 'body') turnSide(); else if (isChart(value)) turnFront(); }
     if (key === 'form' || key === 'formT') syncForms();
     if (key === 'panelsOn' || key === 'panels' || key === 'colorBy') syncPanels();
   }
   function turnSide() { const k = Math.round((cam.yaw - SIDE) / TAU); cam.tYaw = k * TAU + SIDE; }
+  function turnFront() { cam.tYaw = Math.round(cam.yaw / TAU) * TAU; } // charts are read face on
   function setPanel(k, v) { set('panels', Object.assign({}, S.panels, { [k]: v })); if (v && !S.panelsOn) set('panelsOn', true); }
 
   /* ---------- boot */
@@ -392,10 +401,11 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
   /* ---------- positions */
   function worldPos(ni, out) {
-    const p = cloud.primary[ni] * 3, A = cloud.A, B = cloud.B, C = cloud.C;
-    out[0] = A[p] * W3[0] + B[p] * W3[1] + C[p] * W3[2];
-    out[1] = A[p + 1] * W3[0] + B[p + 1] * W3[1] + C[p + 1] * W3[2];
-    out[2] = A[p + 2] * W3[0] + B[p + 2] * W3[1] + C[p + 2] * W3[2];
+    const p = cloud.primary[ni] * 3, A = cloud.A, B = cloud.B, C = cloud.C, D = cloud.D, E = cloud.E, F = cloud.F;
+    for (let k = 0; k < 3; k++) {
+      const q = p + k;
+      out[k] = A[q] * W3[0] + B[q] * W3[1] + C[q] * W3[2] + D[q] * W3[3] + E[q] * W3[4] + F[q] * W3[5];
+    }
     return out;
   }
 
@@ -410,7 +420,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
       dur: o.dur || 0.45 + len * 0.55 + Math.random() * 0.25,
       rest: 0.15 + Math.random() * 0.35,
       delay: o.delay || 0,
-      rgb: o.rgb || mix(groupRgb[notes[a].group] || [200, 200, 220], [255, 255, 255], 0.55),
+      rgb: o.rgb || AMBIENT_RGB,
       size: o.size || 5,
       alpha: o.alpha || 0.95,
       claude: !!o.claude,
@@ -462,7 +472,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     const show = S.claudeShow;
     let from = claudeCursor >= 0 ? claudeCursor : hubs[0] !== undefined ? hubs[0] : idx[0];
     if (show) idx.forEach((j, k) => {
-      spawnOrb(from, j, { legs: 1, claude: true, rgb, size: 6.5, delay: k * 0.16, burst: true, alpha: 1 });
+      spawnOrb(from, j, { legs: 1, claude: true, rgb: vivid(rgb), size: 6.5, delay: k * 0.16, burst: true, alpha: 0.9 });
       claudeLit.set(j, [16 + k * 0.16, rgb]);
     });
     if (idx.length) claudeCursor = idx[0];
@@ -571,12 +581,14 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
 
   function morphAndCamera(dt) {
     // Morph between forms.
-    // The Form slider can rest between two shapes: Brain 0, Spinal cord 1, Clusters 2.
-    const ft = clamp(S.formT, 0, 2), goal = [Math.max(0, 1 - ft), 1 - Math.abs(ft - 1), Math.max(0, ft - 1)];
+    // The Form slider can rest between two shapes: Brain 0, Spinal cord 1, Clusters 2,
+    // then the charts: Timeline 3, Bars 4, Wheel 5.
+    const ft = clamp(S.formT, 0, W3.length - 1);
     const k = 1 - Math.exp(-dt * 2.2);
     let sum = 0;
-    for (let i = 0; i < 3; i++) { W3[i] += (goal[i] - W3[i]) * k; sum += W3[i]; }
-    for (let i = 0; i < 3; i++) W3[i] /= sum;
+    for (let i = 0; i < W3.length; i++) { W3[i] += (Math.max(0, 1 - Math.abs(ft - i)) - W3[i]) * k; sum += W3[i]; }
+    for (let i = 0; i < W3.length; i++) W3[i] /= sum;
+    const chartW = W3[3] + W3[4] + W3[5];
 
     if (cam.tYaw != null) {
       cam.yaw += (cam.tYaw - cam.yaw) * (1 - Math.exp(-dt * 2.5));
@@ -588,7 +600,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     // after you let go it eases back into motion.
     const idle = time - lastTouch > IDLE_AFTER && !drag && hover < 0 && cam.tYaw == null;
     spinK += ((S.turning && idle ? 1 : 0) - spinK) * (1 - Math.exp(-dt * (idle ? 0.6 : 4)));
-    cam.yaw += dt * 0.085 * S.speed * spinK * (W3[1] > 0.5 ? 0.7 : 1);
+    cam.yaw += dt * 0.085 * S.speed * spinK * (W3[1] > 0.5 ? 0.7 : 1) * (1 - chartW); // a chart holds still, face on
     swayT += dt * spinK * S.speed;
     cam.sway = 0.07 * Math.sin(swayT * 0.21) * spinK;
     const kc = 1 - Math.exp(-dt * 4);
@@ -601,7 +613,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     cam.zoom += (cam.tZoom - cam.zoom) * (1 - Math.exp(-dt * (cam.zoom < 0.9 && time < 4 ? 1.3 : 6)));
     if (follow >= 0) worldPos(follow, cam.tLook);
     for (let i = 0; i < 3; i++) cam.look[i] += (cam.tLook[i] - cam.look[i]) * kc;
-    const ext = W3[0] * cloud.extents[0] + W3[1] * cloud.extents[1] + W3[2] * cloud.extents[2];
+    const ext = W3.reduce((s, w, i) => s + w * (cloud.extents[i] || 1), 0);
     cam.dist = (4.9 * ext) / cam.zoom;
     // In the spinal form, frame the brain and upper cord; the cord runs off the bottom.
     const lift = 0.45 * W3[1];
@@ -609,6 +621,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     tableK += ((TB.open ? 1 : 0) - tableK) * (1 - Math.exp(-dt * 5));
     R.setCamera(Object.assign({}, cam, {
       pitch: cam.pitch + cam.sway,
+      yaw: cam.yaw + 0.16 * Math.sin(swayT * 0.17) * spinK * chartW, // a chart sways a little, so it still reads as made of points in space
       look: [cam.look[0], cam.look[1] + lift, cam.look[2]],
       pan: [cam.pan[0], cam.pan[1] + 0.44 * tableK],
       dist: cam.dist * (1 + tableK * (0.43 + 0.75 * W3[1])), // the tall spinal form needs to shrink more to fit above the table
@@ -652,7 +665,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
       o.t += dt / o.dur;
       if (o.t >= 1) {
         const arrived = o.leg % 2 === 0 ? o.b : o.a;
-        pulse(arrived, o.claude ? 0.9 : 0.55, o.claude ? CLAUDE_RGB : null);
+        pulse(arrived, o.claude ? 0.9 : 0.55, o.claude ? o.rgb : null);
         o.leg++;
         if (o.leg >= o.legs) { orbs[i] = orbs[orbs.length - 1]; orbs.pop(); continue; }
         o.t = 0;
@@ -723,6 +736,9 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     for (const [i, p] of pulses) { worldPos(i, pa); sp(pa[0], pa[1], pa[2], p.rgb, Math.min(1, p.v) * 0.9, -(4 + p.v * 7)); }
     for (const [i, [t, c]] of claudeLit) { worldPos(i, pa); sp(pa[0], pa[1], pa[2], c, 0.35 + 0.4 * Math.min(1, t / 6), 6.5); }
 
+    // The charts' baselines.
+    for (const ax of cloud.axes || []) { const a = W3[ax.f]; if (a > 0.02) line(ax.a, ax.b, [200, 200, 206], 0.3 * a); }
+
     // Signals: a crisp head running along the curve, a short bright streak behind
     // it, and the nerve it travels on lit faintly for the length of the trip.
     for (const o of orbs) {
@@ -771,21 +787,31 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     };
     const pa = [0, 0, 0];
     if (S.labels && graph) {
-      // Group names, mostly in the cluster form.
-      const gA = Math.max(W3[2], isolate >= 0 || preview >= 0 ? 0.6 : 0);
+      // Group names, in the cluster form and the charts (and when a folder is singled out).
+      const chartW = W3[3] + W3[4] + W3[5];
+      const gA = Math.max(W3[2] + chartW, isolate >= 0 || preview >= 0 ? 0.6 : 0);
       if (gA > 0.05) {
         graph.groups.forEach((g, gi) => {
           const iso = preview >= 0 ? preview : isolate;
-          if (iso >= 0 && iso !== gi && W3[2] < 0.5) return;
+          if (iso >= 0 && iso !== gi && W3[2] + chartW < 0.5) return;
           const an = cloud.anchors[gi];
-          const x = an[0][0] * W3[0] + an[1][0] * W3[1] + an[2][0] * W3[2];
-          const y = an[0][1] * W3[0] + an[1][1] * W3[1] + an[2][1] * W3[2];
-          const z = an[0][2] * W3[0] + an[1][2] * W3[1] + an[2][2] * W3[2];
+          let x = 0, y = 0, z = 0;
+          for (let f = 0; f < W3.length; f++) { x += an[f][0] * W3[f]; y += an[f][1] * W3[f]; z += an[f][2] * W3[f]; }
           R.project(x, y, z, tmp);
-          const t = g.name;
+          let t = g.name;
+          if (W3[4] > 0.5 && t.length > 14) t = t.slice(0, 13) + '…'; // bars stand close together
           const a = gA * (lit >= 0 ? 0.35 : 0.9) * (iso >= 0 && iso !== gi ? 0.3 : 1);
-          put(tmp[0] - t.length * 3.6 - 8, tmp[1] - 10, t, 'is-group', a);
+          // Timeline lanes are named from their left end; everything else is centred.
+          const half = t.length * 3.6 + 8;
+          put(tmp[0] - half * (1 - W3[3]), tmp[1] - 10, t, chartW > W3[2] ? 'is-axis' : 'is-group', a);
         });
+      }
+      // Dates under the timeline, counts over the bars.
+      for (const tk of cloud.ticks || []) {
+        const a = W3[tk.f];
+        if (a < 0.05) continue;
+        R.project(tk.p[0], tk.p[1], tk.p[2], tmp);
+        put(tmp[0] - tk.t.length * 3.1, tmp[1] + (tk.under ? 6 : -16), tk.t, 'is-tick', a * (lit >= 0 ? 0.4 : 0.85));
       }
     }
     const nameAt = (i, cls, a) => {
@@ -861,7 +887,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
       if (e.key === 'Escape') { if (tour) endTour(); else if (TB.open && !ui.drawerKind) toggleTable(false); else if (ui.palette.classList.contains('is-open')) closePalette(); else if (ui.drawerKind) closeDrawer(); else { selected = -1; isolate = -1; follow = -1; renderLegend(); } return; }
       if (typing) return;
       if (e.key === ' ') { e.preventDefault(); set('turning', !S.turning); }
-      else if (e.key === '1' || e.key === '2' || e.key === '3') set('form', FORMS[+e.key - 1].id);
+      else if (e.key >= '1' && e.key <= String(FORMS.length) && e.key.length === 1) set('form', FORMS[+e.key - 1].id);
       else if (e.key === 'r' || e.key === 'R') resetView();
       else if (e.key === '\\') set('panelsOn', !S.panelsOn);
       else if (e.key === 't' || e.key === 'T') toggleTable();
@@ -898,6 +924,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     ui.legend = h('div', 'legend', root);
     ui.forms = h('div', 'forms', root);
     FORMS.forEach((f, i) => {
+      if (f.chart && !FORMS[i - 1].chart) h('span', 'form-sep', ui.forms);
       const b = h('button', 'form-btn', ui.forms, f.name);
       b.title = f.name + '  (' + (i + 1) + ')';
       b.dataset.form = f.id;

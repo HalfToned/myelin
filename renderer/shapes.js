@@ -1,5 +1,5 @@
-/* Myelin: the three forms a cloud can take (brain, spinal cord, clusters),
-   and building the point cloud for a graph of notes. */
+/* Myelin: the forms a cloud can take (brain, spinal cord, clusters, and three charts:
+   a timeline, bars and a wheel), and building the point cloud for a graph of notes. */
 (function () {
   'use strict';
   const TAU = Math.PI * 2;
@@ -226,10 +226,69 @@
     const sc = 1.0 / Math.max(0.3, ext);
     for (const c of cl) { c.x *= sc; c.y *= sc; c.z *= sc; c.r *= sc; }
 
-    // Write the buffers. Each point has three positions (one per form) and a meta
+
+    // The charts: the same points laid out flat, facing the viewer, a little depth so they
+    // still feel solid as the view sways. D: a timeline, one lane per folder, notes at the
+    // day they were written. E: one bar per folder, as tall as the folder is big, oldest
+    // notes at the bottom. F: a wheel, one arc per folder, links drawn across it.
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const when = notes.map((n) => n.born || n.mtime || 0);
+    const dated = when.filter((t) => t > 0).sort((a, b) => a - b);
+    let t0 = dated.length ? dated[Math.floor((dated.length - 1) * 0.01)] : Date.now() - 864e5 * 30;
+    let t1 = dated.length ? dated[dated.length - 1] : Date.now();
+    if (t1 - t0 < 864e5 * 2) { t0 -= 864e5; t1 += 864e5; }
+    const TX = 1.3;
+    const xAt = (t) => (t > 0 ? -TX + 2 * TX * clamp((t - t0) / (t1 - t0), 0, 1) : -TX - 0.06);
+    const gap = Math.min(0.22, 1.75 / Math.max(1, G)), laneH = gap * 0.3;
+    const laneY = (gi) => ((G - 1) / 2) * gap - gi * gap;
+    // Oldest first inside each folder: the bars and the wheel fill in the order you wrote.
+    const byDate = new Map();
+    members.forEach((list) => list.slice().sort((a, b) => (when[a] || 0) - (when[b] || 0)).forEach((ni, k) => byDate.set(ni, (k + 0.5) / list.length)));
+    const order = groups.map((g, gi) => gi).sort((a, b) => members[b].length - members[a].length);
+    const col = new Map(order.map((gi, k) => [gi, k]));
+    const bsx = Math.min(0.3, 2.5 / Math.max(1, G)), bw = bsx * 0.55, bBase = -0.85;
+    const bMax = Math.max(1, ...members.map((m) => m.length));
+    const bx = (gi) => -((G - 1) / 2) * bsx + col.get(gi) * bsx;
+    const bH = (gi) => Math.max(0.025, (1.7 * members[gi].length) / bMax);
+    const wGap = G > 1 ? 0.05 : 0, wAll = TAU - G * wGap;
+    const arcs = [];
+    let wa = Math.PI / 2;
+    for (let gi = 0; gi < G; gi++) {
+      const span = wAll * (needAll ? need[gi] / needAll : 1 / G);
+      arcs.push([wa, wa - span]); wa -= span + wGap; // clockwise from the top
+    }
+    const lane = (gi, x, s) => [x, laneY(gi) + clamp(gauss(r) * laneH * s, -laneH, laneH), gauss(r) * 0.035];
+    const bar = (gi, u) => [bx(gi) + (r() - 0.5) * bw, bBase + u * bH(gi), (r() - 0.5) * bw * 0.7];
+    const wheel = (gi, u, rad) => { const [a0, a1] = arcs[gi], a = a0 + (a1 - a0) * u; return [Math.cos(a) * rad, Math.sin(a) * rad, gauss(r) * 0.03]; };
+
+    // Words on the charts: dates under the timeline, counts over the bars.
+    const ticks = [], axes = [];
+    const yb = laneY(G - 1) - gap * 0.7;
+    axes.push({ f: 3, a: [-TX, yb, 0], b: [TX, yb, 0] });
+    axes.push({ f: 4, a: [-((G - 1) / 2) * bsx - bsx * 0.5, bBase, 0], b: [((G - 1) / 2) * bsx + bsx * 0.5, bBase, 0] });
+    {
+      const span = t1 - t0, D = new Date(t0);
+      const mStep = span > 864e5 * 365 * 3 ? 12 : span > 864e5 * 365 * 1.2 ? 6 : span > 864e5 * 200 ? 3 : span > 864e5 * 60 ? 1 : 0;
+      if (mStep) {
+        const c = new Date(D.getFullYear(), Math.ceil((D.getMonth() + 1) / mStep) * mStep, 1);
+        for (let k = 0; k < 40 && c.getTime() <= t1; k++, c.setMonth(c.getMonth() + mStep)) {
+          const t = mStep === 12 ? String(c.getFullYear()) : MON[c.getMonth()] + (c.getMonth() === 0 || k === 0 ? ' ' + c.getFullYear() : '');
+          ticks.push({ f: 3, p: [xAt(c.getTime()), yb, 0], t, under: true });
+        }
+      } else {
+        const step = span > 864e5 * 21 ? 7 : span > 864e5 * 8 ? 2 : 1;
+        const c = new Date(D.getFullYear(), D.getMonth(), D.getDate() + 1);
+        for (let k = 0; k < 40 && c.getTime() <= t1; k++, c.setDate(c.getDate() + step)) ticks.push({ f: 3, p: [xAt(c.getTime()), yb, 0], t: c.getDate() + ' ' + MON[c.getMonth()], under: true });
+      }
+      if (dated.length < notes.length) ticks.push({ f: 3, p: [-TX - 0.06, yb, 0], t: 'No date', under: true });
+    }
+    groups.forEach((g, gi) => ticks.push({ f: 4, p: [bx(gi), bBase + bH(gi) + 0.05, 0], t: String(members[gi].length) }));
+
+    // Write the buffers. Each point has six positions (one per form) and a meta
     // vector: size, brightness, group, seed.
     const total = N + dust + fill.reduce((a, b) => a + b, 0);
     const A = new Float32Array(total * 3), B = new Float32Array(total * 3), Cc = new Float32Array(total * 3), M = new Float32Array(total * 4);
+    const D = new Float32Array(total * 3), E = new Float32Array(total * 3), F = new Float32Array(total * 3);
     // Which note each point belongs to; the form's own points get -1 - t instead, where t
     // (0..1) is how far their group must have grown before they fill in.
     const note = new Float32Array(total);
@@ -258,6 +317,9 @@
         put(B, w, bodySlice[k].p);
         const u = (rank.get(ni) + 0.5) / m, d = C.r * (0.14 + 0.86 * Math.pow(u, 0.5)) * (0.85 + 0.3 * r()), dir = randDir(r);
         put(Cc, w, [C.x + dir[0] * d, C.y + dir[1] * d * 0.75, C.z + dir[2] * d]);
+        put(D, w, lane(gi, xAt(when[ni]), 0.55));
+        put(E, w, bar(gi, byDate.get(ni)));
+        put(F, w, wheel(gi, byDate.get(ni), 0.86 + 0.13 * r()));
         const hub = n.deg >= hubCut && n.deg > 2;
         if (marks) {
           M[w * 4] = (hub ? 4.4 + Math.min(3, Math.sqrt(n.deg) * 0.3) : 2.6 + Math.min(1.6, Math.sqrt(n.deg) * 0.35)) * crowd;
@@ -274,7 +336,7 @@
         const p = primary[ni];
         for (let e = 0; e < extra[ni]; e++) {
           const j = 0.01 + r() * 0.03, d = randDir(r);
-          for (const arr of [A, B, Cc]) {
+          for (const arr of [A, B, Cc, D, E, F]) {
             arr[w * 3] = arr[p * 3] + d[0] * j; arr[w * 3 + 1] = arr[p * 3 + 1] + d[1] * j; arr[w * 3 + 2] = arr[p * 3 + 2] + d[2] * j;
           }
           M[w * 4] = 1.5; M[w * 4 + 1] = 0.42; M[w * 4 + 2] = gi; M[w * 4 + 3] = r();
@@ -295,6 +357,12 @@
         } else put(B, w, bp.p);
         const d = Math.min(1.4, Math.abs(gauss(r)) * 0.7) * C.r, dir = randDir(r);
         put(Cc, w, [C.x + dir[0] * d, C.y + dir[1] * d * 0.75, C.z + dir[2] * d]);
+        // In the timeline most of a folder's own points follow its notes, so a busy month
+        // reads as a thicker, brighter stretch of the lane; the rest draw the lane itself.
+        const own = m && r() < 0.7 ? members[gi][Math.floor(r() * m)] : -1;
+        put(D, w, own >= 0 && when[own] > 0 ? lane(gi, xAt(when[own]) + gauss(r) * 0.012, 0.8) : lane(gi, -TX + r() * 2 * TX, 0.3));
+        put(E, w, bar(gi, r()));
+        put(F, w, wheel(gi, r(), 0.925 + gauss(r) * 0.028));
         // A few become large, faint, soft glows: the haze that gives the form a body.
         const soft = r() < 0.06;
         M[w * 4] = soft ? 5.5 + r() * 3 : 1.2;
@@ -304,10 +372,12 @@
         w++;
       }
       const cnt = Math.max(1, need[gi]);
-      anchors.push([ax.map((v) => v / cnt), ay.map((v) => v / cnt), [C.x, C.y + C.r * 0.95, C.z]]);
+      const am = (arcs[gi][0] + arcs[gi][1]) / 2;
+      anchors.push([ax.map((v) => v / cnt), ay.map((v) => v / cnt), [C.x, C.y + C.r * 0.95, C.z],
+        [-TX, laneY(gi) + laneH + 0.04, 0], [bx(gi), bBase - 0.075, 0], [Math.cos(am) * 1.13, Math.sin(am) * 1.13, 0]]);
     });
 
-    return { count: w, A, B, C: Cc, M, note, primary, anchors, extents: [1.0, 0.84, 1.05], spineAxis: [0, 0, neckY] };
+    return { count: w, A, B, C: Cc, D, E, F, M, note, primary, anchors, ticks, axes, extents: [1.0, 0.84, 1.05, 1.0, 1.0, 1.22], spineAxis: [0, 0, neckY] };
   };
 
   NM.util = { mulberry32, clamp };
