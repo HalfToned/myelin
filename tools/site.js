@@ -232,4 +232,24 @@ const upd = {};
 for (const [k, f] of Object.entries(FILES)) if (sums[f]) upd[KEYS[k]] = { url: DL + f, sha256: sums[f], size: fs.statSync(path.join(dist, f)).size };
 if (files.length && files.length < 4) console.warn('latest.json: only ' + files.length + ' of 4 downloads are in dist/, so the others can’t update in the app.');
 put('latest.json', JSON.stringify({ version: V, url: SITE + '/#download', notes: (brand.releaseNotes || '').trim(), files: upd }, null, 2) + '\n');
+// The GitHub README's download buttons and platform table, for this version (between its markers).
+const README = path.join(ROOT, 'README.md');
+if (fs.existsSync(README)) {
+  const badge = (text, bg, fg, logo) => `https://img.shields.io/badge/${encodeURIComponent(text.replace(/-/g, '--').replace(/ /g, '_'))}-${bg}?style=for-the-badge${logo ? `&logo=${logo}&logoColor=${fg}` : ''}`;
+  const btn = (href, text, logo) => `<a href="${href}"><picture><source media="(prefers-color-scheme: dark)" srcset="${badge(text, 'ffffff', '000000', logo)}"><img alt="${esc(text)}" src="${badge(text, '000000', 'ffffff', logo)}"></picture></a>`;
+  const dlBlock = `<p align="center">\n${btn(DL + FILES.mac, `Download v${V} for Mac`, 'apple')}\n</p>\n<p align="center"><sub>Free for ${brand.trialDays} days · <a href="${SITE}/#download">Windows and Linux</a></sub></p>`;
+  const platBlock = `<table align="center">
+<tr>
+<td width="33%" valign="top"><b>Mac</b> <sub>Recommended</sub><br><sub>macOS 12 or later. One download for Apple silicon and Intel.<br>First time you open it: <b>System Settings → Privacy &amp; Security → Open Anyway</b>.</sub><br><br>${btn(DL + FILES.mac, `Download v${V} for Mac`, 'apple')}</td>
+<td width="33%" valign="top"><b>Windows</b><br><sub>Windows 10 and 11, 64-bit. Less tested than the Mac version.<br>If Windows says it protected your PC: <b>More info → Run anyway</b>.</sub><br><br><a href="${DL + FILES.win}">Download .exe</a></td>
+<td width="33%" valign="top"><b>Linux</b><br><sub>AppImage, no install. Less tested than the Mac version.</sub><br><br><a href="${DL + FILES.linux}">x86-64</a> · <a href="${DL + FILES.linuxArm}">ARM64</a></td>
+</tr>
+</table>
+
+<p align="center"><b>${esc(brand.price || '')}</b> once, for every 1.x version. Free for ${brand.trialDays} days first. <a href="${BUY}">Buy a licence</a><br><sub>Version ${V} · <a href="${SITE}/guide/">Getting started</a> · <a href="${SITE}/SHA256SUMS.txt">Checksums</a></sub></p>`;
+  const fill = (s, name, body) => s.replace(new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(<!-- ${name}:end -->)`), `$1\n${body}\n$2`);
+  const before = fs.readFileSync(README, 'utf8');
+  const after = fill(fill(before, 'download', dlBlock), 'platforms', platBlock);
+  if (after !== before) fs.writeFileSync(README, after);
+}
 console.log(`website/ built: ${fs.readdirSync(OUT).length} entries, ${pts.length.toLocaleString('en')} brain points, ${files.length} checksums.`);
