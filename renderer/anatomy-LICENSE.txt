@@ -1,0 +1,21 @@
+Anatomy data (renderer/anatomy.js)
+
+The points in renderer/anatomy.js were sampled from the Z-Anatomy Blender
+atlas (brain, spinal dura, spinal ganglia and nerve curves) by the scripts in
+tools/anatomy/. That file is a derivative work and is shared under the
+Creative Commons Attribution-ShareAlike 4.0 International licence:
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Attribution:
+- Z-Anatomy, the libre 3D atlas of anatomy, by Gauthier Kervyn and
+  Marcin Zielinski. CC BY-SA 4.0. https://github.com/Z-Anatomy/The-blend
+- BodyParts3D, (c) The Database Center for Life Science. CC BY-SA 2.1 Japan.
+  https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+- Z-Anatomy also credits "Cranial Nerves and Foramina", University of Dundee,
+  CAHID (CC BY 4.0), used for its cranial nerves.
+
+No parts under non-commercial licences (the inner ear and kidney models in
+Z-Anatomy) were used.
+
+This licence covers the anatomy data only. The rest of Myelin is not
+covered by it.

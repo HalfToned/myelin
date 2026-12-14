@@ -1,0 +1,30 @@
+Myelin source code licence
+
+Copyright © 2026 Halftone. All rights reserved.
+
+This code is published so you can read it and check what Myelin does with your notes. It is not
+open source.
+
+You may:
+- read and review the code;
+- build and run it on your own computers, to check it matches the app we distribute;
+- link to it, and quote short parts of it when discussing or reviewing Myelin.
+
+You may not, without written permission from Halftone:
+- copy, modify, publish, distribute, sublicense or sell this code, or builds made from it, in
+  whole or in part;
+- remove, disable or get around the licence-key check, or share builds that do;
+- use this code to make a competing product.
+
+Using Myelin, whether downloaded from https://myelincontext.com or built from this code, is
+covered by the licence agreement in EULA.md, including the need for a licence key after the free
+trial.
+
+Some parts of this repository are by others and keep their own licences, listed in
+THIRD_PARTY_NOTICES.md: the brain and spinal-cord point data in renderer/anatomy.js (from
+Z-Anatomy, CC BY-SA 4.0), the Bodoni Moda font in site-src/fonts (SIL Open Font License 1.1),
+and the packages installed by npm.
+
+THE CODE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT
+SHALL HALFTONE BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE CODE OR
+ITS USE.

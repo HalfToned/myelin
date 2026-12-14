@@ -1,0 +1,17 @@
+# Built and downloaded things
+node_modules/
+dist/
+website/
+.wrangler/
+
+# Local only
+.DS_Store
+.impeccable/
+*.myelin-backup
+*.myelin-tmp
+.env*
+
+# Old screenshots kept locally
+/screenshot-*.png
+/customize-*.png
+/brand-preview.png

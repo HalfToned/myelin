@@ -1,0 +1,21 @@
+{
+  "name": "Myelin",
+  "id": "myelin",
+  "appId": "com.myelincontext.myelin",
+  "licenseKey": "Rac2hz8rf0XV_NQ2q6gX_iImPj1n5n17T8XclhS4rCI",
+  "trialDays": 7,
+  "buyUrl": "https://myelincontext.com/buy",
+  "updateUrl": "https://myelincontext.com/latest.json",
+  "website": "https://myelincontext.com",
+  "support": "https://discord.gg/P98KwKESqU",
+  "developer": "Halftone",
+  "price": "$29.99",
+  "downloadBase": "https://downloads.myelincontext.com/",
+  "storeUrl": "https://buy.stripe.com/28EeVfc1Q5LHdok8drefC04",
+  "github": "",
+  "releaseNotes": "Connecting Claude Desktop now connects Claude Code too (the Code tab and the claude command). The update button no longer shows when there's nothing to update.",
+  "bucket": "myelin-downloads",
+  "stripeProducts": [
+    "prod_Vo42GBwm1vbeWK"
+  ]
+}

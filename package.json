@@ -1,0 +1,141 @@
+{
+  "name": "myelin",
+  "productName": "Myelin",
+  "version": "1.2.2",
+  "description": "Cuts the tokens Claude and Codex spend on your notes, and shows your notes as a living brain.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "mcp": "node mcp/server.js",
+    "rename": "node tools/rename.js",
+    "pack": "electron-builder --mac --dir -c.mac.identity=null",
+    "dist": "electron-builder --mac --publish never",
+    "dist:unsigned": "electron-builder --mac --publish never -c.mac.identity=null",
+    "benchmark": "node tools/benchmark.js",
+    "license": "node tools/license.js",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "site": "node tools/site.js",
+    "upload": "node tools/upload.js",
+    "deploy": "npm run site && npx --yes wrangler pages deploy --branch main",
+    "icons": "python3 tools/icon.py"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.myelincontext.myelin",
+    "copyright": "Copyright © 2026 Halftone",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "brand.json",
+      "package.json",
+      "src/**/*",
+      "mcp/**/*",
+      "renderer/**/*",
+      "EULA.md",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "asarUnpack": [
+      "mcp/**/*",
+      "src/**/*",
+      "brand.json",
+      "package.json",
+      "EULA.md",
+      "THIRD_PARTY_NOTICES.md"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "minimumSystemVersion": "12.0"
+    },
+    "dmg": {
+      "title": "${productName}",
+      "artifactName": "${productName}-${version}.dmg",
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "iconSize": 112,
+      "contents": [
+        {
+          "x": 140,
+          "y": 180,
+          "type": "file"
+        },
+        {
+          "x": 400,
+          "y": 180,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "writeUpdateInfo": false
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-Setup.${ext}",
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "license": "EULA.md"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Office",
+      "artifactName": "${productName}-${version}-${arch}.${ext}",
+      "synopsis": "Fewer tokens for Claude and Codex, from your notes"
+    },
+    "electronFuses": {
+      "runAsNode": true,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": true,
+      "resetAdHocDarwinSignature": true
+    }
+  },
+  "author": "Halftone",
+  "homepage": "https://myelincontext.com",
+  "license": "SEE LICENSE IN LICENSE"
+}

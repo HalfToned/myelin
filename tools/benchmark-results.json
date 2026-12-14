@@ -1,0 +1,8 @@
+{
+  "note": "Folder-level results from npm run benchmark (300 questions, seed 1). The website quotes the best of these.",
+  "folders": [
+    { "name": "A working notes folder", "notes": 839, "questions": 300, "saved": 85 },
+    { "name": "Obsidian's help vault", "notes": 181, "questions": 300, "saved": 78 },
+    { "name": "jbranchaud/til", "notes": 1938, "questions": 300, "saved": 94 }
+  ]
+}

@@ -1,0 +1,5 @@
+# Cloudflare Pages: the website (built into website/ by `npm run site`) plus functions/ for licence keys.
+# Deploy with: npx wrangler pages deploy
+name = "myelin"
+pages_build_output_dir = "website"
+compatibility_date = "2026-12-01"
