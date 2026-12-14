@@ -37,6 +37,14 @@ Myelin and get only the sections that matter, and you see the request light up i
 To check it works, ask Claude something your notes answer, for example *"What did I decide about the
 launch? Check my notes."*
 
+**Claude on the web and phone.** Chats on claude.ai, in the Claude phone app, and Claude chats that run
+in the cloud can't reach your computer by themselves. To let them use your notes, open **Your AI**, find
+**Claude on the web and phone** and choose **Turn on**. Then add it to Claude once: in Claude, open
+**Customize → Connectors → Add custom connector**, name it Myelin, paste the address from **Copy address**,
+choose **API key**, send it as **Authorization: Bearer**, and paste the key from **Copy key**. Myelin has
+to be open, and your computer awake, for Claude in the cloud to reach your notes. **New key** stops the old
+key at once; **Turn off** removes the connector's address entirely.
+
 **Notes as memory.** Once Claude or Codex is connected, **Your AI** shows a short prompt with a **Copy
 prompt** button. Give it to Claude once: paste it into Claude Desktop's personal preferences in
 Settings (or a project's instructions), into `CLAUDE.md` for Claude Code, or `AGENTS.md` for Codex. From

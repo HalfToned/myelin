@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, clipboard, net } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, clipboard, net, safeStorage, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
@@ -8,6 +8,7 @@ const claude = require('./src/claude');
 const codex = require('./src/codex');
 const brand = require('./src/brand');
 const license = require('./src/license');
+const { Relay, newId, newKey } = require('./src/relay');
 
 app.setName(brand.name);
 app.setPath('userData', brand.env('DATA') || path.join(app.getPath('appData'), brand.name));
@@ -239,6 +240,79 @@ ipcMain.handle('codex-disconnect', async () => { codex.disconnect(); return clau
 ipcMain.handle('license-activate', async (_e, key) => ({ ok: license.activate(DATA, key), state: claudeState() }));
 ipcMain.handle('copy', async (_e, t) => { clipboard.writeText(String(t)); });
 
+/* ---------- Claude in the cloud: the connector for claude.ai, the phone app and cloud chats */
+
+// The key is kept encrypted with the system keychain where there is one. Test runs (with a
+// separate data folder) leave the real keychain alone.
+const sealKey = (k) => (!brand.env('DATA') && safeStorage.isEncryptionAvailable() ? 'enc:' + safeStorage.encryptString(k).toString('base64') : 'plain:' + k);
+const openKey = (s) => {
+  if (typeof s !== 'string') return '';
+  if (s.startsWith('plain:')) return s.slice(6);
+  try { return safeStorage.decryptString(Buffer.from(s.slice(4), 'base64')); } catch (e) { return ''; }
+};
+const RELAY_URL = brand.env('RELAY_URL') || brand.relayUrl;
+let relay = null;
+const licenceKey = () => { try { return JSON.parse(fs.readFileSync(path.join(DATA, 'license.json'), 'utf8')).key || ''; } catch (e) { return ''; } };
+function cloudState() {
+  const c = settings.cloud || {};
+  return { available: !!RELAY_URL, on: !!c.on, address: relay ? relay.address : '', status: relay ? relay.status : 'offline', canSave: c.canSave !== false };
+}
+function startRelay() {
+  const c = settings.cloud;
+  if (!RELAY_URL || !c || !c.on || !c.deviceId) return;
+  const key = openKey(c.key);
+  if (!key) return;
+  if (relay) relay.stop();
+  relay = new Relay({
+    url: RELAY_URL, deviceId: c.deviceId, key, dataDir: DATA, licence: licenceKey,
+    canSave: () => (settings.cloud || {}).canSave !== false,
+    onActivity: (act) => send('claude', act),
+    onStatus: () => send('cloud', cloudState()),
+  });
+  relay.start();
+}
+ipcMain.handle('cloud-state', async () => cloudState());
+ipcMain.handle('cloud-on', async () => {
+  if (!RELAY_URL) return cloudState();
+  const key = newKey();
+  settings.cloud = { on: true, deviceId: newId(), key: sealKey(key), canSave: true };
+  saveSettings();
+  startRelay();
+  return Object.assign(cloudState(), { key });
+});
+ipcMain.handle('cloud-off', async () => {
+  const r = await dialog.showMessageBox(win, {
+    type: 'question', buttons: ['Turn off', 'Cancel'], defaultId: 0, cancelId: 1,
+    message: 'Turn off Claude in the cloud?',
+    detail: 'The connector address and key stop working at once. To use it again you’ll get a new address and key, and add the connector in Claude again.',
+  });
+  if (r.response !== 0) return cloudState();
+  if (relay) await relay.forget();
+  relay = null;
+  settings.cloud = { on: false };
+  saveSettings();
+  return cloudState();
+});
+ipcMain.handle('cloud-key', async () => openKey((settings.cloud || {}).key));
+ipcMain.handle('cloud-new-key', async () => {
+  if (!relay || relay.status !== 'connected') return { ok: false, state: cloudState() };
+  const q = await dialog.showMessageBox(win, {
+    type: 'question', buttons: ['Make a new key', 'Cancel'], defaultId: 0, cancelId: 1,
+    message: 'Make a new key?',
+    detail: 'The old key stops working at once. You’ll need to paste the new one into the connector in Claude (Customize, then Connectors).',
+  });
+  if (q.response !== 0) return { ok: false, cancelled: true, state: cloudState() };
+  const key = newKey();
+  const ok = await relay.rekey(key);
+  if (ok) { settings.cloud.key = sealKey(key); saveSettings(); }
+  return { ok, key: ok ? key : '', state: cloudState() };
+});
+ipcMain.handle('cloud-can-save', async (_e, on) => {
+  settings.cloud = Object.assign({}, settings.cloud, { canSave: !!on });
+  saveSettings();
+  return cloudState();
+});
+
 /* ---------- window */
 
 function createWindow() {
@@ -396,6 +470,8 @@ app.whenReady().then(async () => {
   }
   license.status(DATA, { start: true });
   claude.startBridge(DATA, (act) => send('claude', act));
+  startRelay();
+  powerMonitor.on('resume', () => { if (relay) relay.nudge(); });
   const startRoot = brand.env('ROOT') || settings.root;
   if (startRoot && fs.existsSync(startRoot)) pendingRoot = startRoot;
   createWindow();

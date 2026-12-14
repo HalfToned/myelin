@@ -100,7 +100,10 @@ Nothing leaves the computer except what Claude or Codex reads when you ask.
 | `src/license.js` | Licence keys and the free trial, checked offline |
 | `src/launch.js` | Which program Claude and Codex start (the app itself, or the AppImage on Linux) |
 | `src/context.js` | Sections, outlines, version tags and the token-budgeted `find_context` |
-| `mcp/server.js` | The MCP server Claude runs |
+| `mcp/server.js` | The MCP server Claude runs (stdio) |
+| `mcp/core.js` | The tools and JSON-RPC handler, shared by `server.js` and `src/relay.js` |
+| `src/relay.js` | Claude in the cloud: keeps the link to the relay open and answers through `mcp/core.js` |
+| `relay/` | The Cloudflare Worker relay at `mcp.myelincontext.com` (`npx wrangler dev` / `deploy` from that folder) |
 | `renderer/shapes.js` | Brain, spinal cord and cluster point layouts |
 | `renderer/anatomy.js` | Points sampled from a real anatomical model (CC BY-SA 4.0, see `renderer/anatomy-LICENSE.txt`) |
 | `tools/benchmark.js` | Measures the token savings on any notes folder (`npm run benchmark -- <folder>`); writes BENCHMARK.md |
@@ -121,6 +124,7 @@ Nothing leaves the computer except what Claude or Codex reads when you ask.
 - `MYELIN_ROOT`: open this notes folder.
 - `MYELIN_CLAUDE_CONFIG` and `MYELIN_CODEX_CONFIG`: use different Claude and Codex config files, so testing never touches the real ones.
 - `MYELIN_UPDATE_URL`: check this address for updates right away, even in development.
+- `MYELIN_RELAY_URL`: use this relay for Claude in the cloud, e.g. a local `wrangler dev` at `http://127.0.0.1:8799`.
 - `MYELIN_SNAPSHOT=out.png`: save a screenshot and quit. Combine with `MYELIN_WAIT` and `MYELIN_EVAL`.
 
 ## Anatomy data

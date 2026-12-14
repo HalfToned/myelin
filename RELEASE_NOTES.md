@@ -1,3 +1,13 @@
+# Myelin 1.3.0
+
+**Claude on the web and phone.** Your notes now work in claude.ai, the Claude phone app and Claude chats
+that run in the cloud. Open Your AI, turn on **Claude on the web and phone**, and add the connector in
+Claude once (the steps are right there). Myelin stays on your computer and answers through a private
+address; nothing is kept on the way. It's off until you turn it on, and Myelin has to be open for it to work.
+
+**A clearer memory prompt.** The notes-as-memory prompt in Your AI is clearer and works in cloud chats too.
+Copy it again to update it in Claude.
+
 # Myelin 1.2.2
 
 **Claude Code connects too.** Connect to Claude Desktop now also adds Myelin to Claude Code, so it works in

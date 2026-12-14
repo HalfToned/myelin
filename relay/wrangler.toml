@@ -1,0 +1,20 @@
+# Myelin's cloud relay (see src/index.js). A separate Worker from the website, because
+# Pages Functions can't hold Durable Objects.
+#   Test locally:  npx wrangler dev        (from this folder)
+#   Publish:       npx wrangler deploy
+name = "myelin-relay"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "mcp.myelincontext.com", custom_domain = true }]
+
+[observability]
+enabled = false   # no request logs: note text passes through here
+
+[[durable_objects.bindings]]
+name = "DEVICE"
+class_name = "Device"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Device"]

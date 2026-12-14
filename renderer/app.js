@@ -95,7 +95,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
   const T_CONNECT = 3.0, T_COLOUR = 2.6, T_FIRE = 3.5;
   let intro = null, tint = 0, reveal = 0, fire = 0, readFrac = 0;
   let blank = null; // the white, empty mind shown before a folder is chosen
-  let claudeInfo = null, activity = [], vaults = [];
+  let claudeInfo = null, cloudInfo = null, activity = [], vaults = [];
   let usage = { served: 0, whole: 0, calls: 0, today: { served: 0, whole: 0, calls: 0 }, by: {} };
   const sprites = new Float32Array(8 * 4000), dlines = new Float32Array(7 * 4000);
   const tmp = [0, 0, 0], P = [0, 0, 0];
@@ -156,6 +156,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     api.on('note-changed', onChanged);
     api.on('note-opened', onOpened);
     api.on('claude', onClaude);
+    api.on('cloud', (c) => { cloudInfo = c; if (ui.drawerKind === 'claude') renderClaude(); });
     api.on('update', (u) => { showUpdate(u); if (u.open) toggleUpdate(true); });
     api.on('update-progress', (p) => updateProgress(p));
     api.updateInfo().then((u) => { if (u) showUpdate(u); }).catch(() => {});
@@ -471,6 +472,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     else if (act.tool === 'read' || act.tool === 'links') what = idx.length ? notes[idx[0]].name : '';
     else if (act.tool === 'save') what = act.title || '';
     else what = idx.length + ' notes';
+    if (act.via === 'cloud') what = (what ? what + '  ·  ' : '') + 'in the cloud';
     const saved = act.served != null ? Math.max(0, (act.whole || 0) - act.served) : 0;
     if (show) toast(verb, what, who);
     activity.unshift({ who, verb, what: what + (saved > 0 ? '  ·  ' + fmtTok(saved) + ' tokens saved' : ''), at: Date.now() });
@@ -1894,6 +1896,51 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
     }
     copyBtn(s2, claudeInfo && claudeInfo.codexCommand, 'Prefer the terminal? The codex command');
 
+    // Claude in the cloud: claude.ai, the phone app and cloud chats, through Myelin's relay.
+    try { cloudInfo = (api.cloudState && (await api.cloudState())) || null; } catch (e) { cloudInfo = null; }
+    if (cloudInfo && cloudInfo.available) {
+      const s6 = h('div', 'sec', B);
+      h('div', 'sec-title', s6, 'Claude on the web and phone');
+      if (!cloudInfo.on) {
+        h('p', 'para small', s6, 'Use your notes in claude.ai, the Claude phone app and Claude chats that run in the cloud. ' + NAME + ' stays on this computer and answers them through a private address.');
+        const r6 = h('div', 'reader-actions', s6);
+        const b6 = h('button', 'btn primary', r6, 'Turn on');
+        b6.addEventListener('click', async () => { b6.disabled = true; cloudInfo = await api.cloudOn(); renderClaude(); });
+        h('p', 'para small muted', s6, 'While it’s on, the parts of your notes Claude asks for pass through ' + NAME + '’s relay on their way to Claude. Nothing is kept there.');
+      } else {
+        const ok = cloudInfo.status === 'connected';
+        const st6 = h('div', 'status' + (ok ? ' on' : ''), s6);
+        h('i', null, st6);
+        h('span', null, st6, {
+          connected: 'Ready for Claude in the cloud',
+          connecting: 'Connecting…',
+          offline: 'Offline. Trying again…',
+          'wrong-key': 'This address has a different key. Turn it off, then on again.',
+          'trial-ended': 'Your free trial has ended. Enter a licence key below.',
+        }[cloudInfo.status] || cloudInfo.status);
+        h('p', 'para small', s6, 'Add it to Claude once: open Customize, then Connectors, then Add custom connector. Name it ' + NAME + ', paste the address, choose API key, send it as Authorization: Bearer, and paste the key.');
+        const addr = h('div', 'code', s6, cloudInfo.address);
+        const r6 = h('div', 'reader-actions', s6);
+        const ca = h('button', 'btn primary', r6, 'Copy address');
+        ca.addEventListener('click', () => { api.copy(addr.textContent); ca.textContent = 'Copied'; setTimeout(() => (ca.textContent = 'Copy address'), 1400); });
+        const ck = h('button', 'btn', r6, 'Copy key');
+        ck.addEventListener('click', async () => { api.copy(await api.cloudKey()); ck.textContent = 'Copied'; setTimeout(() => (ck.textContent = 'Copy key'), 1400); });
+        const sr = h('div', 'cz-row', s6);
+        h('span', 'cz-label', sr, 'Claude in the cloud can save notes');
+        NM.controls.toggle(sr, { label: 'Claude in the cloud can save notes', value: cloudInfo.canSave, onChange: async (v) => { cloudInfo = await api.cloudCanSave(v); } });
+        h('p', 'para small muted', s6, 'Keep this computer awake and ' + NAME + ' open: Claude in the cloud reaches your notes through it. Anyone with both the address and the key can read your notes while it’s on, so keep the key private.');
+        const r7 = h('div', 'reader-actions', s6);
+        const nk = h('button', 'btn subtle', r7, 'New key');
+        nk.addEventListener('click', async () => {
+          const r = await api.cloudNewKey();
+          if (r && r.ok) { api.copy(r.key); nk.textContent = 'New key copied. Paste it into the connector in Claude.'; }
+          else if (r && !r.cancelled) nk.textContent = 'Couldn’t change the key while offline. Try again.';
+        });
+        const off = h('button', 'btn subtle', r7, 'Turn off');
+        off.addEventListener('click', async () => { cloudInfo = await api.cloudOff(); renderClaude(); });
+      }
+    }
+
     // Notes as memory: a prompt to hand the assistant, once one is connected.
     if (on || con) {
       const s5 = h('div', 'sec', B);
@@ -1903,7 +1950,7 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
       const r5 = h('div', 'reader-actions', s5);
       const cp = h('button', 'btn primary', r5, 'Copy prompt');
       cp.addEventListener('click', () => { api.copy(pr.textContent); cp.textContent = 'Copied'; setTimeout(() => (cp.textContent = 'Copy prompt'), 1400); });
-      h('p', 'para small muted', s5, 'Where to paste it: Claude Desktop, in Settings under your personal preferences, or in a project’s instructions. Claude Code, in CLAUDE.md. Codex, in AGENTS.md. Or just send it as your first message.');
+      h('p', 'para small muted', s5, 'Where to paste it: Claude, in Settings under your personal preferences (it then applies on the web, phone and desktop), or in a project’s instructions. Claude Code, in CLAUDE.md. Codex, in AGENTS.md. Or just send it as your first message.');
     }
 
     // Licence (only when the build has licensing switched on).
@@ -1947,10 +1994,11 @@ const MOD = /Mac/.test(navigator.platform) ? '⌘' : 'Ctrl+';
   const memoryPrompt = () => [
     'Use my ' + NAME + ' notes as your long-term memory.',
     '',
-    '- Before you answer, check my notes with ' + NAME + '’s find_context for anything related, and use what you find. Read more of a note only if you need it.',
-    '- Save what I tell you to my notes with save_note: facts about me, decisions, plans, ideas, preferences, people and project details. Add to an existing note on the same topic when there is one; otherwise make a new note with a clear title. Keep it short, in plain Markdown, with [[links]] to related notes.',
-    '- Don’t ask before saving. Just say in a few words what you saved and where.',
-    '- Never save passwords, keys or card numbers.',
+    '* ' + NAME + ' runs on my computer. Chats on the web and phone reach it through the ' + NAME + ' connector. If you don\'t see find_context or save_note right away, search your tools for "' + NAME.toLowerCase() + '" first. Only say ' + NAME + ' is unavailable if that search finds nothing. Then tell me to open ' + NAME + ' on my computer and, in a web or phone chat, to check that the ' + NAME + ' connector is turned on.',
+    '* Before you answer, check my notes with find_context for anything related, and use what you find. Read more of a note only if you need it.',
+    '* Save what I tell you to my notes with save_note: facts about me, decisions, plans, ideas, preferences, people and project details. If there\'s already a note on that topic, add to it. If not, make a new note with a clear title. Keep it short, in plain Markdown, with [[links]] to related notes.',
+    '* Don\'t ask before saving. Just say in a few words what you saved and where.',
+    '* Never save passwords, keys or card numbers.',
   ].join('\n');
   /* ---------- updates: a white button in the toolbar, and a small box under it */
   let upd = null, updState = 'idle';

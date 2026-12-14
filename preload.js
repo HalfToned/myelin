@@ -1,7 +1,7 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
 
-const EVENTS = ['graph', 'progress', 'note-changed', 'note-opened', 'claude', 'menu', 'update', 'update-progress'];
+const EVENTS = ['graph', 'progress', 'note-changed', 'note-opened', 'claude', 'menu', 'update', 'update-progress', 'cloud'];
 
 contextBridge.exposeInMainWorld('nebula', {
   state: () => ipcRenderer.invoke('state'),
@@ -19,6 +19,12 @@ contextBridge.exposeInMainWorld('nebula', {
   licenseActivate: (k) => ipcRenderer.invoke('license-activate', k),
   recap: (since) => ipcRenderer.invoke('recap', since),
   copy: (t) => ipcRenderer.invoke('copy', t),
+  cloudState: () => ipcRenderer.invoke('cloud-state'),
+  cloudOn: () => ipcRenderer.invoke('cloud-on'),
+  cloudOff: () => ipcRenderer.invoke('cloud-off'),
+  cloudKey: () => ipcRenderer.invoke('cloud-key'),
+  cloudNewKey: () => ipcRenderer.invoke('cloud-new-key'),
+  cloudCanSave: (on) => ipcRenderer.invoke('cloud-can-save', on),
   updateInfo: () => ipcRenderer.invoke('update-info'),
   updateInstall: () => ipcRenderer.invoke('update-install'),
   updatePage: () => ipcRenderer.invoke('update-page'),
